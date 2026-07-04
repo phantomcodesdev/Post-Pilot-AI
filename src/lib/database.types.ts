@@ -13,7 +13,13 @@ export interface Database {
         Row: {
           id: string;
           display_name: string | null;
+          full_name: string | null;
+          username: string | null;
+          email: string | null;
           avatar_url: string | null;
+          provider: string;
+          email_verified: boolean;
+          last_login_at: string | null;
           plan: 'starter' | 'pro' | 'enterprise';
           created_at: string;
           updated_at: string;
@@ -21,7 +27,13 @@ export interface Database {
         Insert: {
           id: string;
           display_name?: string | null;
+          full_name?: string | null;
+          username?: string | null;
+          email?: string | null;
           avatar_url?: string | null;
+          provider?: string;
+          email_verified?: boolean;
+          last_login_at?: string | null;
           plan?: 'starter' | 'pro' | 'enterprise';
           created_at?: string;
           updated_at?: string;
@@ -29,7 +41,13 @@ export interface Database {
         Update: {
           id?: string;
           display_name?: string | null;
+          full_name?: string | null;
+          username?: string | null;
+          email?: string | null;
           avatar_url?: string | null;
+          provider?: string;
+          email_verified?: boolean;
+          last_login_at?: string | null;
           plan?: 'starter' | 'pro' | 'enterprise';
           created_at?: string;
           updated_at?: string;

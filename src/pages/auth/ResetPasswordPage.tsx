@@ -25,6 +25,7 @@ export function ResetPasswordPage() {
   });
 
   const onSubmit = async (data: ResetPasswordFormData) => {
+    if (isSubmitting) return;
     setIsSubmitting(true);
     try {
       await updatePassword(data.password);

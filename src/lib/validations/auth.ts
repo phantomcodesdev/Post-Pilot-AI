@@ -50,6 +50,10 @@ export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 
 export const updateProfileSchema = z.object({
   displayName: z.string().min(2, 'Display name must be at least 2 characters'),
+  username: z.string()
+    .min(3, 'Username must be at least 3 characters')
+    .regex(/^[a-zA-Z0-9_]+$/, 'Username can only contain letters, numbers, and underscores')
+    .optional(),
   avatarUrl: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
 });
 

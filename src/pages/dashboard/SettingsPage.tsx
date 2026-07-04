@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { updateProfileSchema, changePasswordSchema, type UpdateProfileFormData, type ChangePasswordFormData } from '../../lib/validations/auth';
+import { useUIStore } from '../../stores/uiStore';
 
 export function SettingsPage() {
   const { data: profile, isLoading } = useProfileQuery();
@@ -24,13 +25,18 @@ export function SettingsPage() {
     resolver: zodResolver(updateProfileSchema),
     values: {
       displayName: profile?.display_name || '',
+      username: profile?.username || '',
       avatarUrl: profile?.avatar_url || '',
     }
   });
 
   const onProfileSubmit = async (data: UpdateProfileFormData) => {
     try {
-      await updateProfile({ display_name: data.displayName, avatar_url: data.avatarUrl });
+      await updateProfile({ 
+        display_name: data.displayName, 
+        username: data.username,
+        avatar_url: data.avatarUrl 
+      });
       toast.success('Profile updated successfully');
     } catch (error: any) {
       toast.error(error.message || 'Failed to update profile');
@@ -52,14 +58,20 @@ export function SettingsPage() {
     }
   };
 
-  const handleDeleteAccount = async () => {
-    if (window.confirm('Are you sure you want to delete your account? This action cannot be undone and will sign you out immediately.')) {
-      try {
-        await deleteAccount();
-      } catch (error: any) {
-        toast.error(error.message || 'Failed to delete account');
+  const { openConfirmModal } = useUIStore();
+
+  const handleDeleteAccount = () => {
+    openConfirmModal(
+      'Delete Account',
+      'Are you sure you want to delete your account? This action cannot be undone and will sign you out immediately.',
+      async () => {
+        try {
+          await deleteAccount();
+        } catch (error: any) {
+          toast.error(error.message || 'Failed to delete account');
+        }
       }
-    }
+    );
   };
 
   if (isLoading) {
@@ -118,6 +130,12 @@ export function SettingsPage() {
                   error={profileErrors.displayName?.message}
                 />
                 <Input
+                  label="Username"
+                  {...registerProfile('username')}
+                  error={profileErrors.username?.message}
+                  placeholder="e.g. johndoe"
+                />
+                <Input
                   label="Avatar URL (Optional)"
                   {...registerProfile('avatarUrl')}
                   error={profileErrors.avatarUrl?.message}
@@ -159,25 +177,48 @@ export function SettingsPage() {
           )}
 
           {activeTab === 'account' && (
-            <Card className="flex flex-col gap-6 border-red-500/20">
-              <div className="flex items-center gap-2 border-b border-white/5 pb-4">
-                <Trash2 className="w-5 h-5 text-red-400" />
-                <h3 className="font-semibold text-white">Danger Zone</h3>
-              </div>
-              <div>
-                <p className="text-white/70 text-sm mb-4">
-                  Once you delete your account, there is no going back. Please be certain.
-                </p>
-                <Button 
-                  variant="outline" 
-                  onClick={handleDeleteAccount}
-                  className="border-red-500/30 text-red-400 hover:bg-red-500/10 gap-2"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  Delete Account
-                </Button>
-              </div>
-            </Card>
+            <div className="flex flex-col gap-8">
+              <Card className="flex flex-col gap-6">
+                <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                  <User className="w-5 h-5 text-white/50" />
+                  <h3 className="font-semibold text-white">Account Details</h3>
+                </div>
+                <div className="space-y-4 max-w-md text-sm">
+                  <div>
+                    <div className="text-white/50 mb-1">User ID</div>
+                    <div className="text-white/90 font-mono bg-white/5 px-3 py-2 rounded-lg">{profile?.id || '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-white/50 mb-1">Email Address</div>
+                    <div className="text-white/90 bg-white/5 px-3 py-2 rounded-lg">{profile?.email || '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-white/50 mb-1">Authentication Provider</div>
+                    <div className="text-white/90 capitalize bg-white/5 px-3 py-2 rounded-lg">{profile?.provider || '—'}</div>
+                  </div>
+                </div>
+              </Card>
+
+              <Card className="flex flex-col gap-6 border-red-500/20">
+                <div className="flex items-center gap-2 border-b border-white/5 pb-4">
+                  <Trash2 className="w-5 h-5 text-red-400" />
+                  <h3 className="font-semibold text-white">Danger Zone</h3>
+                </div>
+                <div>
+                  <p className="text-white/70 text-sm mb-4">
+                    Once you delete your account, there is no going back. Please be certain.
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    onClick={handleDeleteAccount}
+                    className="border-red-500/30 text-red-400 hover:bg-red-500/10 gap-2"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Delete Account
+                  </Button>
+                </div>
+              </Card>
+            </div>
           )}
         </div>
       </div>

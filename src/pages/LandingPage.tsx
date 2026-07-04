@@ -60,7 +60,7 @@ export function LandingPage() {
           </h1>
           
           <p className="text-lg md:text-xl text-white/50 max-w-2xl mx-auto mb-12 leading-relaxed animate-[fadeInUp_1s_ease-out]">
-            Leverage advanced AI to generate marketing copy, blog posts, social media content, and more — all tailored to your brand voice in seconds.
+            Leverage advanced AI to generate marketing copy, blog posts, social media content, and more. All tailored to your brand voice in seconds.
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-[fadeInUp_1.2s_ease-out]">

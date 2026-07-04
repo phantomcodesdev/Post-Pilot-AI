@@ -18,16 +18,42 @@ export function useProfileQuery() {
         .single();
 
       if (error) {
-        // If profile doesn't exist yet (race condition with trigger), return a default
+        // PGRST116 = no rows found
         if (error.code === 'PGRST116') {
-          return {
-            id: user.id,
-            display_name: user.user_metadata?.display_name || user.email?.split('@')[0] || 'User',
-            avatar_url: null,
-            plan: 'starter' as const,
-            created_at: user.created_at || new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          };
+          // Check if this is a new user (within the last 60 seconds) to handle the signup race condition
+          const isNewUser = new Date().getTime() - new Date(user.created_at || '').getTime() < 60000;
+          
+          if (isNewUser) {
+            return {
+              id: user.id,
+              display_name: user.user_metadata?.display_name || user.email?.split('@')[0] || 'User',
+              full_name: user.user_metadata?.full_name || null,
+              username: user.user_metadata?.preferred_username || null,
+              email: user.email || null,
+              avatar_url: null,
+              provider: user.app_metadata?.provider || 'email',
+              email_verified: !!user.email_confirmed_at,
+              last_login_at: new Date().toISOString(),
+              plan: 'starter' as const,
+              created_at: user.created_at || new Date().toISOString(),
+              updated_at: new Date().toISOString(),
+            };
+          } else {
+            // Profile is missing and user is not new -> Account was deleted from database
+            // Force a sign out to clear the stale local session. Catch errors (like 'user not found') 
+            // so we guarantee the redirect happens.
+            await supabase.auth.signOut().catch(() => {});
+            
+            // Clear any local storage auth items just in case
+            for (const key of Object.keys(localStorage)) {
+              if (key.startsWith('sb-') && key.endsWith('-auth-token')) {
+                localStorage.removeItem(key);
+              }
+            }
+            
+            window.location.href = '/login';
+            throw new Error('Account no longer exists');
+          }
         }
         throw error;
       }
@@ -42,7 +68,7 @@ export function useUpdateProfileMutation() {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (updates: { display_name?: string; avatar_url?: string }) => {
+    mutationFn: async (updates: { display_name?: string; username?: string; avatar_url?: string }) => {
       if (!user) throw new Error('Not authenticated');
 
       const { data, error } = await supabase

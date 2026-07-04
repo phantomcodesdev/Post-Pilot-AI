@@ -28,7 +28,7 @@ export function Dashboard() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
         <div>
           <h1 className="text-3xl font-bold text-white tracking-tight">Overview</h1>
-          <p className="text-white/50 mt-1">Welcome back, {profile?.display_name || 'User'}. Here's what's happening today.</p>
+          <p className="text-white/50 mt-1">Welcome back, {profile?.display_name?.split(' ')[0] || 'User'} 👋 Here's what's happening today.</p>
         </div>
         <Link to="/dashboard/generator">
           <Button className="gap-2">

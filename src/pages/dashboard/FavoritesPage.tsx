@@ -6,8 +6,10 @@ import { usePostsQuery, useDeletePostMutation, useToggleFavoriteMutation } from 
 import { formatDate, platformMeta } from '../../lib/utils';
 import { Search, Heart, Copy, Trash2, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useUIStore } from '../../stores/uiStore';
 
 export function FavoritesPage() {
+  const { openConfirmModal } = useUIStore();
   const [search, setSearch] = useState('');
   
   // Hardcode favoritesOnly = true
@@ -98,9 +100,11 @@ export function FavoritesPage() {
                     </button>
                     <button 
                       onClick={() => {
-                        if (window.confirm('Are you sure you want to delete this post?')) {
-                          deletePost(post.id);
-                        }
+                        openConfirmModal(
+                          'Delete Post',
+                          'Are you sure you want to delete this post?',
+                          () => deletePost(post.id)
+                        );
                       }}
                       className="p-2 rounded-lg text-white/40 hover:text-red-400 hover:bg-red-400/10 transition-colors"
                     >

@@ -24,6 +24,7 @@ export function ForgotPasswordPage() {
   });
 
   const onSubmit = async (data: ForgotPasswordFormData) => {
+    if (isSubmitting) return;
     setIsSubmitting(true);
     try {
       await resetPasswordForEmail(data.email);

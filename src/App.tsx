@@ -4,6 +4,7 @@ import { LandingPage } from './pages/LandingPage';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AuthRedirect } from './components/auth/AuthRedirect';
 import { useEffect } from 'react';
+import { ConfirmModal } from './components/ui/ConfirmModal';
 
 // Lazy load pages
 const SignUpPage = lazy(() => import('./pages/auth/SignUpPage').then(m => ({ default: m.SignUpPage })));
@@ -62,6 +63,7 @@ function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
+      <ConfirmModal />
     </>
   );
 }

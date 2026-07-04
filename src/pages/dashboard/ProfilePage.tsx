@@ -4,7 +4,7 @@ import { useProfileQuery } from '../../hooks/useProfile';
 import { useDashboardStatsQuery } from '../../hooks/useDashboardStats';
 import { useAuth } from '../../hooks/useAuth';
 import { formatDate, getInitials } from '../../lib/utils';
-import { Sparkles, Clock, ShieldCheck } from 'lucide-react';
+import { Sparkles, Clock, ShieldCheck, CheckCircle, XCircle, Key } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export function ProfilePage() {
@@ -49,11 +49,23 @@ export function ProfilePage() {
           </div>
           <h2 className="text-xl font-bold text-white">{profile?.display_name || 'User'}</h2>
           <p className="text-white/50 text-sm mt-1">{user?.email}</p>
+          {profile?.username && <p className="text-primary-400 font-medium text-sm mt-1">@{profile.username}</p>}
           
           <div className="mt-6 flex flex-col w-full gap-2 text-sm">
             <div className="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/5">
               <span className="text-white/50 flex items-center gap-2"><ShieldCheck className="w-4 h-4"/> Plan</span>
               <span className="font-semibold text-primary-400 capitalize">{profile?.plan}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/5">
+              <span className="text-white/50 flex items-center gap-2"><Key className="w-4 h-4"/> Provider</span>
+              <span className="text-white/90 capitalize">{profile?.provider}</span>
+            </div>
+            <div className="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/5">
+              <span className="text-white/50 flex items-center gap-2">
+                {profile?.email_verified ? <CheckCircle className="w-4 h-4 text-emerald-400"/> : <XCircle className="w-4 h-4 text-red-400"/>} 
+                Email
+              </span>
+              <span className="text-white/90">{profile?.email_verified ? 'Verified' : 'Unverified'}</span>
             </div>
             <div className="flex items-center justify-between p-3 rounded-lg bg-white/[0.02] border border-white/5">
               <span className="text-white/50 flex items-center gap-2"><Clock className="w-4 h-4"/> Member Since</span>
